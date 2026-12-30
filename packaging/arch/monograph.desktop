@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Monograph
+GenericName=Screen Time Tracker
+Comment=Understand how you spend time across your apps
+Exec=monograph
+Icon=monograph
+Terminal=false
+StartupNotify=true
+Categories=Utility;Office;
+Keywords=screen time;time tracking;productivity;apps;

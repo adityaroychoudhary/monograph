@@ -4,6 +4,8 @@ A local-first screen time tracker. Monograph records which apps you use and for 
 
 All data stays on your machine in a single SQLite file. Nothing is sent anywhere.
 
+The live database is stored at `~/.local/share/com.adi.monograph/tracker.db` on Linux. In the app's **Database** settings, **Export backup** saves a portable SQLite snapshot to your Downloads folder. Move that `.sqlite` file to another machine and choose **Import backup** there. Import merges the apps, groups, tracking choices, and usage history into that machine's database; importing the same backup again skips duplicate sessions.
+
 ## Features
 
 - Tracks the focused app in the background, as a session with a start and end time
@@ -16,15 +18,9 @@ All data stays on your machine in a single SQLite file. Nothing is sent anywhere
 
 ## Platform support
 
-| Platform | Status |
-|---|---|
-| Linux, niri (Wayland) | Tested, uses `niri msg` to read the focused window |
-| Linux, X11 | Should work through the `active-win-pos-rs` crate, untested |
-| Windows | Should work through `active-win-pos-rs`, untested |
-| macOS | Should work through `active-win-pos-rs`, untested; may need extra permissions |
-| Other Wayland compositors (Hyprland, Sway, GNOME, KDE) | Not supported yet |
+The installable package currently targets 64-bit Arch Linux. Niri Wayland is tested. An X11 watcher is included but has not been tested on other machines. Other Wayland compositors (including GNOME, KDE, Sway, and Hyprland) are not supported yet because they do not expose the focused app through the current watcher.
 
-Each OS has its own small "watcher" in [`src-tauri/src/watcher.rs`](src-tauri/src/watcher.rs), so adding a compositor means adding one function there.
+The X11 watcher uses `active-win-pos-rs`; Niri uses `niri msg`. These implementations live in [`src-tauri/src/watcher.rs`](src-tauri/src/watcher.rs).
 
 ## Tech stack
 
@@ -33,7 +29,22 @@ Each OS has its own small "watcher" in [`src-tauri/src/watcher.rs`](src-tauri/sr
 - SQLite via [rusqlite](https://github.com/rusqlite/rusqlite)
 - [Recharts](https://recharts.org) for the chart
 
-## Building from source
+## Install on Arch Linux
+
+Install Monograph from this repository with `makepkg`. It builds a native Arch package, installs a launcher in your application menu, and adds the app icon:
+
+```bash
+sudo pacman -S --needed git base-devel
+git clone https://github.com/adityaroychoudhary/monograph.git
+cd monograph/packaging/arch
+makepkg -si
+```
+
+Launch **Monograph** from your application menu. Open the app, enable the apps you want to track, and assign each to Work or Personal. Monograph discovers apps as they become focused and begins recording an app after you enable it. Use **Launch at login** if you want it to start automatically. Closing the window leaves it running in the tray; choose **Quit Monograph** from the tray menu to stop it completely.
+
+The package uses the system WebKitGTK runtime, which pacman installs as a package dependency. Focused-app detection on Wayland currently requires Niri; X11 support is included but untested.
+
+## Build and run from source
 
 ### Prerequisites
 
@@ -56,14 +67,13 @@ npm install
 npm run tauri dev
 ```
 
-### Build and install a release binary
+### Build a release binary
 
 ```bash
 npm run tauri build -- --no-bundle
-install -Dm755 src-tauri/target/release/monograph ~/.local/bin/monograph
 ```
 
-Launch it, then tick **Start Monograph at login** inside the app. Enable autostart from the installed binary rather than a dev build, because the login entry stores the path of whichever binary you enabled it from.
+To build an installable Arch package, use the `makepkg -si` steps above. For local development, use `npm run tauri dev`.
 
 ### Tray and window access
 
@@ -84,8 +94,8 @@ The database is a normal SQLite file:
 | OS | Location |
 |---|---|
 | Linux | `~/.local/share/com.adi.monograph/tracker.db` |
-| macOS | `~/Library/Application Support/com.adi.monograph/tracker.db` |
-| Windows | `%APPDATA%\com.adi.monograph\tracker.db` |
+
+Use the in-app backup actions to move history between machines. The export is a standalone snapshot, so it can be copied while Monograph is running. Keep the original backup somewhere safe before moving or reinstalling the app.
 
 Schema:
 
@@ -110,11 +120,10 @@ sqlite3 ~/.local/share/com.adi.monograph/tracker.db ".backup monograph-backup.db
 
 - Browser profiles cannot be told apart, so a browser is tracked as one app
 - There is no idle detection yet, so time while you are away from the keyboard still counts
-- Only niri is supported on Wayland for now
+- Only Niri is supported on Wayland for now
 
 ## Roadmap
 
-- [ ] UI redesign
 - [ ] Idle detection
 - [ ] Watchers for Hyprland, Sway, GNOME and KDE
 - [ ] In-app export and quit button

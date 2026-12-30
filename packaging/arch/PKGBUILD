@@ -1,0 +1,46 @@
+# Maintainer: Monograph contributors
+pkgname=monograph-git
+pkgver=0.1.0.r0.g0000000
+pkgrel=1
+pkgdesc='Local-first app usage and screen time tracker'
+arch=('x86_64')
+url='https://github.com/adityaroychoudhary/monograph'
+license=('MIT')
+depends=('webkit2gtk-4.1' 'libappindicator-gtk3' 'gtk3')
+makedepends=('base-devel' 'git' 'nodejs' 'npm' 'rust' 'curl' 'wget' 'file'
+             'openssl' 'appmenu-gtk-module' 'librsvg' 'xdotool')
+provides=('monograph')
+conflicts=('monograph')
+_local_repo="$(realpath "$startdir/../..")"
+if [[ -f "$_local_repo/src-tauri/tauri.conf.json" ]]; then
+  _appsrcdir="$_local_repo"
+  source=()
+  sha256sums=()
+else
+  _appsrcdir="$srcdir/monograph"
+  source=('monograph::git+https://github.com/adityaroychoudhary/monograph.git#branch=master')
+  sha256sums=('SKIP')
+fi
+
+pkgver() {
+  cd "$_appsrcdir"
+  printf '0.1.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd "$_appsrcdir"
+  npm ci
+  npm run tauri build -- --no-bundle
+}
+
+package() {
+  cd "$_appsrcdir"
+  install -Dm755 src-tauri/target/release/monograph "$pkgdir/usr/bin/monograph"
+  install -Dm644 packaging/arch/monograph.desktop \
+    "$pkgdir/usr/share/applications/monograph.desktop"
+  install -Dm644 src-tauri/icons/128x128.png \
+    "$pkgdir/usr/share/icons/hicolor/128x128/apps/monograph.png"
+  install -Dm644 src-tauri/icons/128x128@2x.png \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/monograph.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

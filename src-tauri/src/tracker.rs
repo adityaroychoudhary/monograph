@@ -33,13 +33,25 @@ pub fn start(app: AppHandle) {
             let state = app.state::<Db>();
             let conn = state.0.lock().unwrap();
 
+            // Discover every foreground app, but only create usage history for
+            // apps the user has explicitly enabled in the app library.
+            conn.execute("INSERT OR IGNORE INTO apps(name) VALUES (?1)", [&name]).ok();
+            let tracked = conn
+                .query_row("SELECT tracked FROM apps WHERE name = ?1", [&name], |row| {
+                    row.get::<_, bool>(0)
+                })
+                .unwrap_or(false);
+            if !tracked {
+                current = None;
+                continue;
+            }
+
             let same = matches!(&current, Some((_, cur, _)) if *cur == name);
             if same {
                 let (id, _, last) = current.as_mut().unwrap();
                 conn.execute("UPDATE sessions SET ended_at = ?1 WHERE id = ?2", (now, *id)).ok();
                 *last = now;
             } else {
-                conn.execute("INSERT OR IGNORE INTO apps(name) VALUES (?1)", [&name]).ok();
                 conn.execute(
                     "INSERT INTO sessions(app, started_at, ended_at) VALUES (?1, ?2, ?2)",
                     (&name, now),

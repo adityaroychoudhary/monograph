@@ -95,13 +95,13 @@ export default function UsageChart() {
 
       <ResponsiveContainer width="100%" height={220}>
         <LineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-          <XAxis dataKey="label" interval="preserveStartEnd" />
-          <YAxis unit={cfg.unit} domain={[0, cfg.max]} />
-          <Tooltip />
-          <Line type="stepAfter" dataKey="work" stroke="#3b82f6" strokeWidth={2}
+          <CartesianGrid stroke="#e9eee6" strokeDasharray="3 5" vertical={false} />
+          <XAxis dataKey="label" interval="preserveStartEnd" axisLine={false} tickLine={false} tickMargin={10} />
+          <YAxis unit={cfg.unit} domain={[0, cfg.max]} axisLine={false} tickLine={false} tickMargin={9} width={36} />
+          <Tooltip contentStyle={{ borderRadius: 9, borderColor: "#e8ece4", fontSize: 11 }} />
+          <Line type="stepAfter" dataKey="work" name="Work" stroke="var(--chart-work)" strokeWidth={2}
                 dot={false} isAnimationActive={false} />
-          <Line type="stepAfter" dataKey="personal" stroke="currentColor" strokeWidth={2}
+          <Line type="stepAfter" dataKey="personal" name="Personal" stroke="var(--chart-personal)" strokeWidth={2}
                 strokeDasharray="5 4" dot={false} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>

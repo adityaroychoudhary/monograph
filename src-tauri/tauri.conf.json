@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "monograph",
+  "productName": "Monograph",
   "version": "0.1.0",
   "identifier": "com.adi.monograph",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "monograph",
+        "title": "Monograph",
         "width": 800,
         "height": 600,
         "visible": false

@@ -86,6 +86,8 @@ pub fn run() {
             commands::list_apps,
             commands::set_group,
             commands::set_tracked,
+            commands::import_database,
+            commands::export_database,
             commands::usage_buckets,
             commands::get_autostart,
             commands::set_autostart
